@@ -32,7 +32,7 @@ function render(){
     card.append(head);
     course.ecues.forEach(item=>{
       const row=document.createElement('section');row.className='ecue';
-      row.innerHTML=`<div class="ecue-top"><div><div class="ecue-title">${item.name} <span style="font-weight:500;color:#858b82">· coef ${item.coef}</span></div><div class="ecue-info">Seuil de validation : ${item.threshold}/20</div></div><div class="ecue-grade" data-grade>—<small> /20</small><span class="threshold">seuil ${item.threshold}</span></div></div><div class="components">${item.parts.map(([label,weight],partIndex)=>`<div class="component"><label><span>${label}</span><span>${weight}%</span></label><input type="number" min="0" max="20" step="0.25" inputmode="decimal" placeholder="/ 20" aria-label="${item.name} — ${label}, sur 20" data-weight="${weight}" data-key="${course.name}.${item.name}.${partIndex}"></div>`).join('')}</div>`;
+      row.innerHTML=`<div class="ecue-top"><div><div class="ecue-title">${item.name} <span style="font-weight:500;color:#858b82">· coef ${item.coef}</span></div><div class="ecue-info">Seuil de validation : ${item.threshold}/20</div><div class="minimum-note" data-minimum></div></div><div class="ecue-grade" data-grade>—<small> /20</small><span class="threshold">seuil ${item.threshold}</span></div></div><div class="components">${item.parts.map(([label,weight],partIndex)=>`<div class="component"><label><span>${label}</span><span>${weight}%</span></label><input type="number" min="0" max="20" step="0.25" inputmode="decimal" placeholder="/ 20" aria-label="${item.name} — ${label}, sur 20" data-weight="${weight}" data-key="${course.name}.${item.name}.${partIndex}"></div>`).join('')}</div>`;
       card.append(row);
     });
     list.append(card);
@@ -61,7 +61,17 @@ function update(){
   document.querySelectorAll('.ue-card').forEach((card,index)=>{
     const course=courses[index];let weighted=0,coef=0,allThresholds=true,allComplete=true,hasGrades=false;
     card.querySelectorAll('.ecue').forEach((row,i)=>{
-      const result=gradeFor(row),item=course.ecues[i],display=row.querySelector('[data-grade]');
+      const result=gradeFor(row),item=course.ecues[i],display=row.querySelector('[data-grade]'),inputs=[...row.querySelectorAll('input')];
+      const entered=inputs.filter(input=>input.value.trim()!==''),remainingWeight=inputs.filter(input=>input.value.trim()==='').reduce((s,input)=>s+Number(input.dataset.weight),0);
+      const currentWeighted=entered.reduce((s,input)=>s+number(input.value)*Number(input.dataset.weight),0);
+      const needed=remainingWeight>0?(item.threshold*100-currentWeighted)/remainingWeight:null;
+      const note=row.querySelector('[data-minimum]');
+      if(remainingWeight>0){
+        note.className='minimum-note';
+        if(needed>20)note.textContent='Seuil impossible à atteindre avec les notes restantes.';
+        else note.textContent=`Pour atteindre le seuil : vise au moins ${Math.max(0,needed).toFixed(2)}/20 sur chaque note restante.`;
+      }else note.textContent='';
+      row.classList.toggle('ecue-failed',Boolean(result?.complete&&result.grade<item.threshold));
       if(!result){display.innerHTML=`—<small> /20</small><span class="threshold">seuil ${item.threshold}</span>`;allComplete=false;allThresholds=false;return}
       hasGrades=true;display.innerHTML=`${result.grade.toFixed(2)}<small> /20</small><span class="threshold">seuil ${item.threshold} · ${result.grade>=item.threshold?'atteint':'non atteint'}</span>`;
       if(result.grade<item.threshold)allThresholds=false;
