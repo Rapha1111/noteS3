@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f2">
+  <title>Mes notes — Calculateur de semestre</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="Mes notes, accueil"><span class="brand-icon">N</span><span>mes notes<span class="brand-dot">.</span></span></a>
+    <span class="top-label">CALCULATEUR DE SEMESTRE</span>
+  </header>
+
+  <main id="top">
+    <section class="intro">
+      <div class="eyebrow"><span class="live-dot"></span> TON SEMESTRE, EN UN COUP D’ŒIL</div>
+      <h1>Où en sont<br>tes <span>notes&nbsp;?</span></h1>
+      <p class="intro-copy">Renseigne tes notes au fur et à mesure. Je calcule tes moyennes et te dis si tu as les conditions pour valider.</p>
+    </section>
+
+    <section class="summary" aria-live="polite">
+      <div class="summary-main">
+        <div class="summary-label">ÉTAT DU SEMESTRE</div>
+        <div class="summary-status"><span class="status-mark" id="semester-mark">…</span><span id="semester-status">En attente de tes notes</span></div>
+        <p id="semester-detail">Complète les notes pour voir où tu en es.</p>
+      </div>
+      <div class="summary-side"><span class="average-label">MOYENNE GÉNÉRALE</span><strong id="general-average">—<small>/20</small></strong><span id="average-caption">sur les UE renseignées</span></div>
+    </section>
+
+    <div class="section-heading"><div><div class="eyebrow">TES UNITÉS D’ENSEIGNEMENT</div><h2>Les matières du semestre</h2></div><span class="ue-count" id="ue-count">01 UE</span></div>
+    <div id="ue-list" class="ue-list"></div>
+
+    <aside class="method-note"><span class="note-icon">i</span><div><strong>Comment ça marche&nbsp;?</strong><p>Chaque note est sur 20 et compte selon son pourcentage. Une UE est validée avec une moyenne d’au moins 10/20 <em>et</em> si chaque ECUE atteint son seuil. Les notes non saisies ne sont pas comptées dans les moyennes provisoires.</p></div></aside>
+    <footer>Fait pour t’aider à y voir clair <span>✳</span> Les résultats restent indicatifs.</footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
