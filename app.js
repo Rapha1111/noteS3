@@ -32,12 +32,27 @@ function render(){
     card.append(head);
     course.ecues.forEach(item=>{
       const row=document.createElement('section');row.className='ecue';
-      row.innerHTML=`<div class="ecue-top"><div><div class="ecue-title">${item.name} <span style="font-weight:500;color:#858b82">· coef ${item.coef}</span></div><div class="ecue-info">Seuil de validation : ${item.threshold}/20</div></div><div class="ecue-grade" data-grade>—<small> /20</small><span class="threshold">seuil ${item.threshold}</span></div></div><div class="components">${item.parts.map(([label,weight])=>`<div class="component"><label><span>${label}</span><span>${weight}%</span></label><input type="number" min="0" max="20" step="0.25" inputmode="decimal" placeholder="/ 20" aria-label="${item.name} — ${label}, sur 20" data-weight="${weight}"></div>`).join('')}</div>`;
+      row.innerHTML=`<div class="ecue-top"><div><div class="ecue-title">${item.name} <span style="font-weight:500;color:#858b82">· coef ${item.coef}</span></div><div class="ecue-info">Seuil de validation : ${item.threshold}/20</div></div><div class="ecue-grade" data-grade>—<small> /20</small><span class="threshold">seuil ${item.threshold}</span></div></div><div class="components">${item.parts.map(([label,weight],partIndex)=>`<div class="component"><label><span>${label}</span><span>${weight}%</span></label><input type="number" min="0" max="20" step="0.25" inputmode="decimal" placeholder="/ 20" aria-label="${item.name} — ${label}, sur 20" data-weight="${weight}" data-key="${course.name}.${item.name}.${partIndex}"></div>`).join('')}</div>`;
       card.append(row);
     });
     list.append(card);
   });
-  list.addEventListener('input',event=>{if(event.target.matches('input'))update()});
+  try {
+    const saved=JSON.parse(localStorage.getItem('mes-notes-v1')||'{}');
+    list.querySelectorAll('input[data-key]').forEach(input=>{
+      if(Object.hasOwn(saved,input.dataset.key)) input.value=saved[input.dataset.key];
+    });
+  } catch { /* Le calculateur reste utilisable si le stockage local est indisponible. */ }
+  list.addEventListener('input',event=>{
+    if(!event.target.matches('input'))return;
+    update();
+    try {
+      const saved=JSON.parse(localStorage.getItem('mes-notes-v1')||'{}');
+      if(event.target.value.trim()==='') delete saved[event.target.dataset.key];
+      else saved[event.target.dataset.key]=event.target.value;
+      localStorage.setItem('mes-notes-v1',JSON.stringify(saved));
+    } catch { /* Le stockage peut être désactivé par le navigateur. */ }
+  });
   document.querySelector('#ue-count').textContent=`${String(courses.length).padStart(2,'0')} UE`;
   update();
 }
